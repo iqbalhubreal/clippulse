@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#020617" />
+  <title>ClipPulse — Side-by-Side Shorts Retention Pattern Miner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { padding-bottom: env(safe-area-inset-bottom); overflow-x: hidden; }
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    /* Prevent iOS zoom on input focus */
+    @media (max-width: 639px) {
+      input, select, textarea { font-size: 16px !important; }
+      .tap { min-height: 40px; }
+    }
+    /* Bottom-sheet modals on mobile */
+    @media (max-width: 639px) {
+      .modal-wrap { align-items: flex-end !important; padding: 0 !important; }
+      .modal-card { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; max-width: none !important; padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)) !important; }
+    }
+    .ai-out h4 { font-weight: 600; color: #f1f5f9; margin: 14px 0 4px; font-size: 13px; }
+    .ai-out p { margin: 6px 0; }
+    .ai-out ul { list-style: disc; padding-left: 18px; margin: 6px 0; }
+    .ai-out li { margin: 3px 0; }
+    .ai-out strong { color: #f8fafc; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center shrink-0">
+          <i data-lucide="activity" class="w-4 h-4 sm:w-5 sm:h-5 text-rose-400"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-semibold tracking-tight truncate">ClipPulse</h1>
+            <span id="modeBadge" class="text-[10px] sm:text-[11px] font-medium px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Sample Data</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block truncate">Side-by-Side Shorts Retention &amp; Hook Pattern Miner</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btnAnalyzeTop" type="button" aria-label="Analyze with AI" class="tap inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white transition">
+          <i data-lucide="wand-sparkles" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Analyze</span>
+        </button>
+        <button id="btnSettings" type="button" aria-label="Settings" class="tap inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Settings</span>
+        </button>
+        <button id="btnSetupGuide" type="button" aria-label="Setup guide" class="tap hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span class="hidden lg:inline">Setup Guide</span>
+        </button>
+        <button id="btnExportJson" type="button" aria-label="Export JSON" class="tap hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span class="hidden lg:inline">Export JSON</span>
+        </button>
+        <button id="btnConnectModal" type="button" class="tap inline-flex items-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition">
+          <i data-lucide="youtube" class="w-4 h-4"></i>
+          <span id="connectBtnLabel">Connect</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
+    <!-- Toast Container -->
+    <div id="toastArea" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-[60] space-y-2 sm:max-w-sm" style="bottom: calc(1rem + env(safe-area-inset-bottom))"></div>
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-4">
+        <div class="text-xs text-slate-400 flex items-center justify-between">
+          <span>Tracked Clips</span>
+          <i data-lucide="film" class="w-4 h-4 text-slate-500"></i>
+        </div>
+        <div id="kpiCount" class="mt-1.5 text-2xl font-semibold tabular-nums">0</div>
+        <div id="kpiRange" class="mt-0.5 text-[11px] text-slate-400">Across your workspace</div>
+      </div>
+      <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-4">
+        <div class="text-xs text-slate-400 flex items-center justify-between">
+          <span>Median Retention</span>
+          <i data-lucide="gauge" class="w-4 h-4 text-emerald-400"></i>
+        </div>
+        <div id="kpiAvgRet" class="mt-1.5 text-2xl font-semibold tabular-nums text-emerald-400">0%</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">Target &gt;100% for loops</div>
+      </div>
+      <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-4">
+        <div class="text-xs text-slate-400 flex items-center justify-between">
+          <span>Clean Loop Lift</span>
+          <i data-lucide="repeat" class="w-4 h-4 text-sky-400"></i>
+        </div>
+        <div id="kpiLoopLift" class="mt-1.5 text-2xl font-semibold tabular-nums text-sky-400">+0%</div>
+        <div class="mt-0.5 text-[11px] text-slate-400">Clean Loop vs. Standard End</div>
+      </div>
+      <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-4">
+        <div class="text-xs text-slate-400 flex items-center justify-between">
+          <span>Top Hook Formula</span>
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+        </div>
+        <div id="kpiTopHook" class="mt-1.5 text-lg sm:text-xl font-semibold truncate text-amber-300">—</div>
+        <div id="kpiTopHookSub" class="mt-0.5 text-[11px] text-slate-400">Highest avg % viewed</div>
+      </div>
+    </section>
+
+    <!-- Side-by-Side Retention Curve Comparison -->
+    <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold flex items-center gap-2">
+            <i data-lucide="git-compare" class="w-4 h-4 text-rose-400"></i>
+            Side-by-Side Retention Curve Overlay
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Select 2 to 3 clips from the table below to compare their <code class="text-slate-300">elapsedVideoTimeRatio</code> drop-off curves.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="selectedCountBadge" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 tabular-nums">2 selected</span>
+          <button id="btnClearCompare" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Reset Selection</button>
+        </div>
+      </div>
+
+      <!-- Selected Clips Mini Comparison Cards -->
+      <div id="compareStrip" class="flex md:grid md:grid-cols-3 gap-3 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0"></div>
+
+      <!-- Chart Container -->
+      <div class="relative h-64 sm:h-72 w-full bg-slate-950/60 rounded-xl border border-slate-800/80 p-2 sm:p-3">
+        <canvas id="retentionChart"></canvas>
+      </div>
+    </section>
+
+    <!-- AI Analysis -->
+    <section class="rounded-2xl bg-slate-900/80 border border-violet-500/30 p-4 sm:p-5 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold flex items-center gap-2">
+            <i data-lucide="wand-sparkles" class="w-4 h-4 text-violet-400"></i>
+            AI Analysis
+            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">Gemini</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Get a plain-language read on what's working, what isn't, and what to try next.</p>
+        </div>
+        <button id="btnAnalyze" type="button" class="tap inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-500 disabled:opacity-60 text-white transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span id="analyzeLabel">Analyze my clips</span>
+        </button>
+      </div>
+      <div id="aiOutput" class="hidden ai-out rounded-xl bg-slate-950/60 border border-slate-800 p-3.5 text-[13px] leading-relaxed text-slate-300"></div>
+    </section>
+
+    <!-- Pattern Mining Breakdown -->
+    <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-sky-400"></i>
+            Pattern Mining by Tag
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Group your clips by structure to see which patterns consistently win retention and shares.</p>
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap" id="groupByTabs">
+          <button data-group="hookStyle" type="button" class="group-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-600 text-white transition">Hook Style</button>
+          <button data-group="hasCleanLoop" type="button" class="group-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Clean Loop</button>
+          <button data-group="durationBucket" type="button" class="group-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Duration</button>
+          <button data-group="topic" type="button" class="group-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Topic</button>
+        </div>
+      </div>
+
+      <div id="patternCards" class="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- Clips Table & Tagging -->
+    <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold flex items-center gap-2">
+            <i data-lucide="table" class="w-4 h-4 text-emerald-400"></i>
+            Your Clips &amp; Custom Tags
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Check boxes to compare curves. Edit tags inline—your tags save automatically in your browser.</p>
+        </div>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          <div class="relative col-span-2 sm:col-span-1">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Filter title or topic..." class="w-full pl-8 pr-3 py-2 sm:py-1.5 rounded-lg text-xs bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500 sm:w-52" />
+          </div>
+          <select id="filterHook" class="px-2.5 py-2 sm:py-1.5 rounded-lg text-xs bg-slate-950 border border-slate-700 text-slate-200 focus:outline-none focus:border-rose-500">
+            <option value="ALL">All Hooks</option>
+            <option value="Cold Open">Cold Open</option>
+            <option value="Question">Question</option>
+            <option value="Bold Text">Bold Text</option>
+            <option value="Reaction">Reaction</option>
+          </select>
+          <select id="sortBy" class="px-2.5 py-2 sm:py-1.5 rounded-lg text-xs bg-slate-950 border border-slate-700 text-slate-200 focus:outline-none focus:border-rose-500">
+            <option value="avgPct">Sort: Avg % Viewed</option>
+            <option value="views">Sort: Views</option>
+            <option value="sharesPer1k">Sort: Shares / 1k</option>
+            <option value="publishedAt">Sort: Newest</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Mobile card list -->
+      <div id="clipsCards" class="md:hidden space-y-3"></div>
+
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[760px]">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+              <th class="py-2.5 px-3 w-10">Cmp</th>
+              <th class="py-2.5 px-3">Clip Title</th>
+              <th class="py-2.5 px-3 text-right">Len</th>
+              <th class="py-2.5 px-3 text-right">Views</th>
+              <th class="py-2.5 px-3 text-right">Avg %</th>
+              <th class="py-2.5 px-3 text-right">Shares/1k</th>
+              <th class="py-2.5 px-3">Hook Style</th>
+              <th class="py-2.5 px-3">Topic</th>
+              <th class="py-2.5 px-3 text-center">Clean Loop</th>
+            </tr>
+          </thead>
+          <tbody id="clipsTableBody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Connect YouTube Modal -->
+  <div id="connectModal" class="modal-wrap fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="modal-card w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold flex items-center gap-2">
+          <i data-lucide="youtube" class="w-5 h-5 text-rose-500"></i>
+          Connect Your YouTube Channel
+        </h3>
+        <button id="closeConnectModal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Paste your Google Cloud <strong>OAuth 2.0 Web Client ID</strong> below. Everything runs directly in your browser using Google Identity Services—no backend needed.
+      </p>
+      <div class="space-y-2">
+        <label for="clientIdInput" class="block text-xs font-medium text-slate-300">OAuth Client ID</label>
+        <input id="clientIdInput" type="text" placeholder="123456789-abcdef.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-lg text-xs bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500" />
+      </div>
+      <div id="authErrorBox" class="hidden rounded-lg bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-300"></div>
+      <p class="text-[11px] text-slate-400">You'll always be asked which Google account to use. Pick the one that owns your YouTube channel.</p>
+      <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 pt-1">
+        <button id="btnResetSample" type="button" class="tap px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Use Sample Data</button>
+        <button id="btnStartOAuth" type="button" class="tap px-4 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+          <span id="oauthBtnLabel">Choose Account &amp; Sync</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-wrap fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="modal-card w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold flex items-center gap-2">
+          <i data-lucide="settings" class="w-4 h-4 text-violet-400"></i>
+          Settings
+        </h3>
+        <button id="closeSettingsModal" type="button" aria-label="Close" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <label for="geminiKeyInput" class="block text-xs font-medium text-slate-300">Gemini API Key</label>
+        <input id="geminiKeyInput" type="password" autocomplete="off" placeholder="Paste your key from Google AI Studio" class="w-full px-3 py-2 rounded-lg text-xs bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500" />
+        <p class="text-[11px] text-slate-400">Get a free key at <span class="text-slate-300">aistudio.google.com/apikey</span>. It's stored only in this browser and sent only to Google.</p>
+      </div>
+      <div class="space-y-2">
+        <label for="geminiModelInput" class="block text-xs font-medium text-slate-300">Model</label>
+        <input id="geminiModelInput" type="text" placeholder="gemini-3.5-flash" class="w-full px-3 py-2 rounded-lg text-xs bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500" />
+        <p class="text-[11px] text-slate-400">Defaults to <code class="text-slate-300">gemini-3.5-flash</code>. Change it if Google uses a different model ID.</p>
+      </div>
+      <div class="rounded-lg bg-slate-950/60 border border-slate-800 p-3 space-y-2">
+        <div class="text-xs font-medium text-slate-300">Google account</div>
+        <p id="accountStatus" class="text-[11px] text-slate-400">Not connected.</p>
+        <button id="btnDisconnect" type="button" class="tap px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Disconnect &amp; switch account</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 sm:hidden">
+        <button id="btnSetupGuide2" type="button" class="tap px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700">Setup Guide</button>
+        <button id="btnExportJson2" type="button" class="tap px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700">Export JSON</button>
+      </div>
+      <div class="flex gap-2 justify-end pt-1">
+        <button id="btnClearGemini" type="button" class="tap px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Remove key</button>
+        <button id="btnSaveSettings" type="button" class="tap px-4 py-2 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white transition">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Setup Guide Modal -->
+  <div id="setupModal" class="modal-wrap fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="modal-card w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold flex items-center gap-2">
+          <i data-lucide="wrench" class="w-4 h-4 text-amber-400"></i>
+          5-Minute Setup Checklist
+        </h3>
+        <button id="closeSetupModal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <ol class="space-y-3 text-xs text-slate-300 list-decimal pl-4 leading-relaxed">
+        <li>Download this HTML file to a folder on your computer.</li>
+        <li>In <strong>Google Cloud Console</strong>, create a project and enable <strong>YouTube Data API v3</strong> and <strong>YouTube Analytics API</strong>.</li>
+        <li>Under <strong>OAuth consent screen</strong>, choose <em>External</em>, add yourself as a <strong>Test User</strong>, and add scopes <code class="text-amber-300">youtube.readonly</code> and <code class="text-amber-300">yt-analytics.readonly</code>.</li>
+        <li>Under <strong>Credentials &rarr; Create OAuth Client ID</strong>, pick <em>Web application</em> and add <code class="text-amber-300">http://localhost:8080</code> to <strong>Authorized JavaScript origins</strong>.</li>
+        <li>Serve the folder locally (e.g., <code class="text-emerald-300">python3 -m http.server 8080</code>) and open <code class="text-emerald-300">http://localhost:8080/clipper_retention_miner.html</code>.</li>
+        <li>Click <strong>Connect YouTube</strong>, paste your Client ID, and sync your channel!</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_CLIPS = [
+      {
+        id: 'smp_1',
+        title: 'He bet $50K on one hand and lost everything...',
+        durationSec: 22,
+        publishedAt: '2026-11-24T18:30:00Z',
+        views: 42800,
+        engagedViews: 36900,
+        avgViewDuration: 24.4,
+        avgViewPercentage: 111.0,
+        shares: 612,
+        likes: 3410,
+        comments: 184,
+        hookStyle: 'Cold Open',
+        topic: 'Story',
+        hasCleanLoop: true,
+        curve: Array.from({ length: 20 }, (_, i) => {
+          const x = (i + 1) * 5;
+          if (x <= 15) return 118 - i * 1.5;
+          if (x <= 60) return 113 - (i - 2) * 0.9;
+          return 104 - (i - 11) * 0.6;
+        })
+      },
+      {
+        id: 'smp_2',
+        title: 'Wait until you hear his excuse for skipping practice',
+        durationSec: 38,
+        publishedAt: '2026-11-23T14:00:00Z',
+        views: 9400,
+        engagedViews: 6100,
+        avgViewDuration: 27.3,
+        avgViewPercentage: 71.8,
+        shares: 45,
+        likes: 510,
+        comments: 39,
+        hookStyle: 'Bold Text',
+        topic: 'Funny',
+        hasCleanLoop: false,
+        curve: Array.from({ length: 20 }, (_, i) => {
+          if (i < 3) return 100 - i * 11;
+          return Math.max(42, 74 - (i - 3) * 1.9);
+        })
+      },
+      {
+        id: 'smp_3',
+        title: 'Why 99% of new creators quit before month 3',
+        durationSec: 27,
+        publishedAt: '2026-11-22T20:15:00Z',
+        views: 31500,
+        engagedViews: 26400,
+        avgViewDuration: 28.1,
+        avgViewPercentage: 104.2,
+        shares: 490,
+        likes: 2890,
+        comments: 215,
+        hookStyle: 'Question',
+        topic: 'Insight',
+        hasCleanLoop: true,
+        curve: Array.from({ length: 20 }, (_, i) => {
+          if (i < 4) return 109 - i * 1.2;
+          return 105 - (i - 3) * 0.8;
+        })
+      },
+      {
+        id: 'smp_4',
+        title: 'The moment the host realized the mic was still on',
+        durationSec: 17,
+        publishedAt: '2026-11-21T16:45:00Z',
+        views: 68200,
+        engagedViews: 59100,
+        avgViewDuration: 20.1,
+        avgViewPercentage: 118.4,
+        shares: 1140,
+        likes: 6200,
+        comments: 402,
+        hookStyle: 'Cold Open',
+        topic: 'Funny',
+        hasCleanLoop: true,
+        curve: Array.from({ length: 20 }, (_, i) => 124 - i * 0.8)
+      },
+      {
+        id: 'smp_5',
+        title: 'His honest take on the streamer drama',
+        durationSec: 49,
+        publishedAt: '2026-11-20T12:10:00Z',
+        views: 11200,
+        engagedViews: 7400,
+        avgViewDuration: 31.8,
+        avgViewPercentage: 64.9,
+        shares: 88,
+        likes: 620,
+        comments: 95,
+        hookStyle: 'Reaction',
+        topic: 'Debate',
+        hasCleanLoop: false,
+        curve: Array.from({ length: 20 }, (_, i) => Math.max(35, 96 - i * 3.1))
+      },
+      {
+        id: 'smp_6',
+        title: 'How he turned $200 into a 7-figure brand in 90 days',
+        durationSec: 31,
+        publishedAt: '2026-11-19T19:00:00Z',
+        views: 25400,
+        engagedViews: 20300,
+        avgViewDuration: 29.8,
+        avgViewPercentage: 96.1,
+        shares: 310,
+        likes: 1940,
+        comments: 118,
+        hookStyle: 'Bold Text',
+        topic: 'Insight',
+        hasCleanLoop: false,
+        curve: Array.from({ length: 20 }, (_, i) => Math.max(72, 102 - i * 1.4))
+      }
+    ];
+
+    const CURVE_COLORS = ['#fb7185', '#38bdf8', '#34d399'];
+
+    const state = {
+      mode: 'sample', // 'sample' | 'live'
+      clips: [],
+      selectedIds: ['smp_1', 'smp_2'],
+      groupBy: 'hookStyle',
+      search: '',
+      filterHook: 'ALL',
+      sortBy: 'avgPct',
+      accessToken: null,
+      clientId: '',
+      chart: null
+    };
+
+    function getDurationBucket(sec) {
+      if (sec < 20) return 'Under 20s';
+      if (sec <= 35) return '20s – 35s';
+      return '35s+';
+    }
+
+    function loadSavedTags() {
+      try {
+        const raw = localStorage.getItem('clippulse_tags_v1');
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveTagsMap(clips) {
+      try {
+        const map = {};
+        clips.forEach(c => {
+          map[c.id] = {
+            hookStyle: c.hookStyle,
+            topic: c.topic,
+            hasCleanLoop: c.hasCleanLoop
+          };
+        });
+        localStorage.setItem('clippulse_tags_v1', JSON.stringify(map));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function loadSavedClientId() {
+      try {
+        return localStorage.getItem('clippulse_client_id') || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function saveClientId(id) {
+      try {
+        localStorage.setItem('clippulse_client_id', id);
+      } catch (e) {}
+    }
+
+    function showToast(msg, type = 'info') {
+      const area = document.getElementById('toastArea');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+        : type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+        : 'bg-slate-900/95 border-slate-700 text-slate-200';
+      el.className = `px-3.5 py-2.5 rounded-xl border text-xs shadow-lg transition ${colors}`;
+      el.textContent = msg;
+      area.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function initClips(rawClips) {
+      const savedTags = loadSavedTags();
+      state.clips = rawClips.map(c => {
+        const t = savedTags[c.id];
+        return {
+          ...c,
+          hookStyle: t ? t.hookStyle : (c.hookStyle || 'Cold Open'),
+          topic: t ? t.topic : (c.topic || 'Story'),
+          hasCleanLoop: t ? t.hasCleanLoop : Boolean(c.hasCleanLoop),
+          durationBucket: getDurationBucket(c.durationSec),
+          sharesPer1k: c.views > 0 ? (c.shares / c.views) * 1000 : 0
+        };
+      });
+    }
+
+    function computeMedian(arr) {
+      if (!arr.length) return 0;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    function renderKPIs() {
+      const clips = state.clips;
+      document.getElementById('kpiCount').textContent = clips.length;
+      const medianRet = computeMedian(clips.map(c => c.avgViewPercentage));
+      document.getElementById('kpiAvgRet').textContent = medianRet.toFixed(1) + '%';
+
+      const loopClips = clips.filter(c => c.hasCleanLoop);
+      const stdClips = clips.filter(c => !c.hasCleanLoop);
+      const avgLoop = loopClips.length ? loopClips.reduce((s, c) => s + c.avgViewPercentage, 0) / loopClips.length : 0;
+      const avgStd = stdClips.length ? stdClips.reduce((s, c) => s + c.avgViewPercentage, 0) / stdClips.length : 0;
+      const lift = (loopClips.length && stdClips.length) ? (avgLoop - avgStd) : 0;
+      document.getElementById('kpiLoopLift').textContent = (lift >= 0 ? '+' : '') + lift.toFixed(1) + '%';
+
+      const byHook = {};
+      clips.forEach(c => {
+        if (!byHook[c.hookStyle]) byHook[c.hookStyle] = [];
+        byHook[c.hookStyle].push(c.avgViewPercentage);
+      });
+      let bestHook = '—';
+      let bestAvg = -1;
+      Object.entries(byHook).forEach(([hook, vals]) => {
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        if (avg > bestAvg) {
+          bestAvg = avg;
+          bestHook = hook;
+        }
+      });
+      document.getElementById('kpiTopHook').textContent = bestHook;
+      document.getElementById('kpiTopHookSub').textContent = bestAvg >= 0 ? `${bestAvg.toFixed(1)}% avg retention` : 'No data';
+
+      const connLabel = document.getElementById('connectBtnLabel');
+      if (connLabel) connLabel.textContent = (state.mode === 'live' && state.channelTitle) ? state.channelTitle.slice(0, 14) : 'Connect';
+      const badge = document.getElementById('modeBadge');
+      if (state.mode === 'live') {
+        badge.textContent = 'Live YouTube';
+        badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0';
+      } else {
+        badge.textContent = 'Sample Data';
+        badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0';
+      }
+    }
+
+    function renderComparisonChart() {
+      const selected = state.selectedIds
+        .map(id => state.clips.find(c => c.id === id))
+        .filter(Boolean);
+
+      document.getElementById('selectedCountBadge').textContent = `${selected.length} selected`;
+
+      const strip = document.getElementById('compareStrip');
+      strip.innerHTML = '';
+      if (!selected.length) {
+        strip.innerHTML = '<div class="col-span-full text-xs text-slate-400 py-2">Check 1–3 clips in the table below to compare their retention curves.</div>';
+      } else {
+        selected.forEach((clip, idx) => {
+          const color = CURVE_COLORS[idx % CURVE_COLORS.length];
+          const card = document.createElement('div');
+          card.className = 'min-w-[82%] sm:min-w-[60%] md:min-w-0 snap-center rounded-xl bg-slate-950/70 border border-slate-800 p-3 flex flex-col justify-between gap-2';
+          card.innerHTML = `
+            <div class="flex items-start gap-2">
+              <span class="w-2.5 h-2.5 rounded-full mt-1 shrink-0" style="background:${color}"></span>
+              <div class="min-w-0">
+                <div class="text-xs font-medium text-slate-100 truncate">${escapeHtml(clip.title)}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${clip.durationSec}s · ${clip.hookStyle} · ${clip.hasCleanLoop ? 'Clean Loop' : 'Standard End'}</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-800/80 text-[11px]">
+              <div><span class="text-slate-400 block">Views</span><span class="font-semibold tabular-nums">${clip.views.toLocaleString()}</span></div>
+              <div><span class="text-slate-400 block">Avg %</span><span class="font-semibold tabular-nums text-emerald-400">${clip.avgViewPercentage.toFixed(1)}%</span></div>
+              <div><span class="text-slate-400 block">Shares/1k</span><span class="font-semibold tabular-nums text-sky-400">${clip.sharesPer1k.toFixed(1)}</span></div>
+            </div>
+          `;
+          strip.appendChild(card);
+        });
+      }
+
+      const labels = Array.from({ length: 20 }, (_, i) => `${(i + 1) * 5}%`);
+      const datasets = selected.map((clip, idx) => ({
+        label: clip.title.length > 34 ? clip.title.slice(0, 34) + '…' : clip.title,
+        data: clip.curve || Array.from({ length: 20 }, () => clip.avgViewPercentage),
+        borderColor: CURVE_COLORS[idx % CURVE_COLORS.length],
+        backgroundColor: CURVE_COLORS[idx % CURVE_COLORS.length] + '22',
+        borderWidth: 2.5,
+        tension: 0.3,
+        pointRadius: 2
+      }));
+
+      const ctx = document.getElementById('retentionChart').getContext('2d');
+      if (state.chart) state.chart.destroy();
+      state.chart = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: '#cbd5e1', font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.raw).toFixed(1)}%`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: '#1e293b' },
+              ticks: { color: '#94a3b8', font: { size: 11 } },
+              title: { display: true, text: 'Video Progress (elapsedVideoTimeRatio)', color: '#64748b', font: { size: 11 } }
+            },
+            y: {
+              grid: { color: '#1e293b' },
+              ticks: { color: '#94a3b8', font: { size: 11 }, callback: v => v + '%' },
+              suggestedMin: 20,
+              suggestedMax: 130
+            }
+          }
+        }
+      });
+    }
+
+    function renderPatternCards() {
+      const container = document.getElementById('patternCards');
+      container.innerHTML = '';
+      const key = state.groupBy;
+      const groups = {};
+      state.clips.forEach(c => {
+        const label = key === 'hasCleanLoop' ? (c.hasCleanLoop ? 'Clean Loop (Yes)' : 'Standard End (No)') : c[key];
+        if (!groups[label]) groups[label] = [];
+        groups[label].push(c);
+      });
+
+      const rows = Object.entries(groups).map(([label, items]) => {
+        const avgRet = items.reduce((s, x) => s + x.avgViewPercentage, 0) / items.length;
+        const avgShares = items.reduce((s, x) => s + x.sharesPer1k, 0) / items.length;
+        const avgViews = Math.round(items.reduce((s, x) => s + x.views, 0) / items.length);
+        return { label, count: items.length, avgRet, avgShares, avgViews };
+      }).sort((a, b) => b.avgRet - a.avgRet);
+
+      rows.forEach((r, idx) => {
+        const isTop = idx === 0;
+        const card = document.createElement('div');
+        card.className = `rounded-xl p-3.5 border ${isTop ? 'bg-emerald-950/25 border-emerald-500/40' : 'bg-slate-950/60 border-slate-800'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(r.label)}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 tabular-nums">${r.count} clip${r.count > 1 ? 's' : ''}</span>
+          </div>
+          <div class="mt-3 grid grid-cols-3 gap-2 text-[11px]">
+            <div>
+              <span class="text-slate-400 block">Avg %</span>
+              <span class="text-sm font-semibold tabular-nums ${isTop ? 'text-emerald-400' : 'text-slate-200'}">${r.avgRet.toFixed(1)}%</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">Shares/1k</span>
+              <span class="text-sm font-semibold tabular-nums text-sky-400">${r.avgShares.toFixed(1)}</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block">Avg Views</span>
+              <span class="text-sm font-semibold tabular-nums text-slate-200">${r.avgViews.toLocaleString()}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('clipsTableBody');
+      tbody.innerHTML = '';
+      const q = state.search.trim().toLowerCase();
+      let filtered = state.clips.filter(c => {
+        const matchQ = !q || c.title.toLowerCase().includes(q) || c.topic.toLowerCase().includes(q);
+        const matchHook = state.filterHook === 'ALL' || c.hookStyle === state.filterHook;
+        return matchQ && matchHook;
+      });
+
+      filtered.sort((a, b) => {
+        if (state.sortBy === 'views') return b.views - a.views;
+        if (state.sortBy === 'sharesPer1k') return b.sharesPer1k - a.sharesPer1k;
+        if (state.sortBy === 'publishedAt') return new Date(b.publishedAt) - new Date(a.publishedAt);
+        return b.avgViewPercentage - a.avgViewPercentage;
+      });
+
+      renderCards(filtered);
+
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="py-6 text-center text-slate-400">No clips match your current filter.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(clip => {
+        const isSelected = state.selectedIds.includes(clip.id);
+        const tr = document.createElement('tr');
+        tr.className = isSelected ? 'bg-rose-500/5 hover:bg-rose-500/10' : 'hover:bg-slate-800/40';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3">
+            <input type="checkbox" data-select-id="${clip.id}" ${isSelected ? 'checked' : ''} class="rounded border-slate-600 bg-slate-900 text-rose-500 focus:ring-rose-500 cursor-pointer" />
+          </td>
+          <td class="py-2.5 px-3 max-w-[260px]">
+            <div class="font-medium text-slate-100 truncate" title="${escapeHtml(clip.title)}">${escapeHtml(clip.title)}</div>
+            <div class="text-[11px] text-slate-500">${new Date(clip.publishedAt).toLocaleDateString()}</div>
+          </td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-slate-300">${clip.durationSec}s</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-slate-200">${clip.views.toLocaleString()}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums font-semibold ${clip.avgViewPercentage >= 100 ? 'text-emerald-400' : 'text-slate-200'}">${clip.avgViewPercentage.toFixed(1)}%</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-sky-400">${clip.sharesPer1k.toFixed(1)}</td>
+          <td class="py-2.5 px-3">
+            <select data-tag-field="hookStyle" data-clip-id="${clip.id}" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200">
+              ${['Cold Open', 'Question', 'Bold Text', 'Reaction'].map(o => `<option value="${o}" ${clip.hookStyle === o ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-2.5 px-3">
+            <select data-tag-field="topic" data-clip-id="${clip.id}" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200">
+              ${['Story', 'Funny', 'Debate', 'Insight'].map(o => `<option value="${o}" ${clip.topic === o ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
+          </td>
+          <td class="py-2.5 px-3 text-center">
+            <button type="button" data-toggle-loop="${clip.id}" class="px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${clip.hasCleanLoop ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'}">
+              ${clip.hasCleanLoop ? 'Yes' : 'No'}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderCards(list) {
+      const box = document.getElementById('clipsCards');
+      box.innerHTML = '';
+      if (!list.length) {
+        box.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">No clips match your current filter.</div>';
+        return;
+      }
+      const opts = (arr, cur) => arr.map(o => `<option value="${o}" ${cur === o ? 'selected' : ''}>${o}</option>`).join('');
+      list.forEach(clip => {
+        const sel = state.selectedIds.includes(clip.id);
+        const card = document.createElement('div');
+        card.className = `rounded-xl border p-3 space-y-3 ${sel ? 'bg-rose-500/5 border-rose-500/40' : 'bg-slate-950/60 border-slate-800'}`;
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <input type="checkbox" aria-label="Compare" data-select-id="${clip.id}" ${sel ? 'checked' : ''} class="mt-0.5 w-5 h-5 shrink-0 rounded border-slate-600 bg-slate-900 text-rose-500 cursor-pointer" />
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-medium text-slate-100 leading-snug">${escapeHtml(clip.title)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${new Date(clip.publishedAt).toLocaleDateString()} · ${clip.durationSec}s</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-[11px]">
+            <div><span class="text-slate-400 block">Views</span><span class="text-sm font-semibold tabular-nums">${clip.views.toLocaleString()}</span></div>
+            <div><span class="text-slate-400 block">Avg %</span><span class="text-sm font-semibold tabular-nums ${clip.avgViewPercentage >= 100 ? 'text-emerald-400' : 'text-slate-200'}">${clip.avgViewPercentage.toFixed(1)}%</span></div>
+            <div><span class="text-slate-400 block">Shares/1k</span><span class="text-sm font-semibold tabular-nums text-sky-400">${clip.sharesPer1k.toFixed(1)}</span></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <label class="text-[10px] text-slate-400 block">Hook
+              <select data-tag-field="hookStyle" data-clip-id="${clip.id}" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-xs text-slate-200">${opts(['Cold Open', 'Question', 'Bold Text', 'Reaction'], clip.hookStyle)}</select>
+            </label>
+            <label class="text-[10px] text-slate-400 block">Topic
+              <select data-tag-field="topic" data-clip-id="${clip.id}" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-xs text-slate-200">${opts(['Story', 'Funny', 'Debate', 'Insight'], clip.topic)}</select>
+            </label>
+            <button type="button" data-toggle-loop="${clip.id}" class="tap rounded-lg text-xs font-medium border transition ${clip.hasCleanLoop ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'}">Loop: ${clip.hasCleanLoop ? 'Yes' : 'No'}</button>
+          </div>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderComparisonChart();
+      renderPatternCards();
+      renderTable();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function parseIsoDuration(iso) {
+      const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+      if (!m) return 0;
+      return (Number(m[1] || 0) * 3600) + (Number(m[2] || 0) * 60) + Number(m[3] || 0);
+    }
+
+    async function fetchLiveCurveForClip(clip) {
+      if (!state.accessToken || clip.curveLoaded) return;
+      try {
+        const end = new Date().toISOString().slice(0, 10);
+        const start = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
+        const url = `https://youtubeanalytics.googleapis.com/v2/reports?ids=channel==MINE&startDate=${start}&endDate=${end}&metrics=audienceWatchRatio&dimensions=elapsedVideoTimeRatio&filters=video==${encodeURIComponent(clip.id)}`;
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${state.accessToken}` } });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.rows && data.rows.length) {
+          // Downsample 100 points into 20 buckets (5% increments)
+          const sampled = [];
+          for (let i = 0; i < 20; i++) {
+            const idx = Math.min(data.rows.length - 1, Math.floor((i / 20) * data.rows.length));
+            sampled.push(Number(data.rows[idx][1]) * 100);
+          }
+          clip.curve = sampled;
+          clip.curveLoaded = true;
+          renderComparisonChart();
+        }
+      } catch (e) {
+        // Keep fallback curve if retention endpoint fails
+      }
+    }
+
+    async function syncLiveYouTubeData(token) {
+      const errBox = document.getElementById('authErrorBox');
+      errBox.classList.add('hidden');
+      try {
+        // 1. Get uploads playlist ID
+        const chRes = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails&mine=true', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const chData = await chRes.json();
+        if (!chRes.ok || !chData.items?.length) throw new Error(chData.error?.message || 'Could not load your YouTube channel.');
+        const uploadsId = chData.items[0].contentDetails.relatedPlaylists.uploads;
+        state.channelTitle = chData.items[0].snippet?.title || '';
+
+        // 2. Get recent 30 uploads
+        const plRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=30&playlistId=${uploadsId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const plData = await plRes.json();
+        const videoIds = (plData.items || []).map(i => i.snippet.resourceId.videoId);
+        if (!videoIds.length) throw new Error('No uploaded videos found on this channel.');
+
+        // 3. Get exact durations & metadata, keep Shorts (<= 60s)
+        const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${videoIds.join(',')}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const vData = await vRes.json();
+        const shorts = (vData.items || [])
+          .map(v => ({
+            id: v.id,
+            title: v.snippet.title,
+            publishedAt: v.snippet.publishedAt,
+            durationSec: parseIsoDuration(v.contentDetails.duration)
+          }))
+          .filter(v => v.durationSec > 0 && v.durationSec <= 65);
+
+        if (!shorts.length) throw new Error('No Shorts (<= 65s) found in your latest 30 uploads.');
+
+        // 4. Batch query YouTube Analytics API
+        const end = new Date().toISOString().slice(0, 10);
+        const start = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
+        const idsFilter = shorts.map(s => s.id).join(',');
+        const aUrl = `https://youtubeanalytics.googleapis.com/v2/reports?ids=channel==MINE&startDate=${start}&endDate=${end}&metrics=views,engagedViews,averageViewDuration,averageViewPercentage,likes,comments,shares&dimensions=video&filters=video==${idsFilter}`;
+        const aRes = await fetch(aUrl, { headers: { Authorization: `Bearer ${token}` } });
+        const aData = await aRes.json();
+        if (!aRes.ok) throw new Error(aData.error?.message || 'YouTube Analytics API error.');
+
+        const metricsById = {};
+        (aData.rows || []).forEach(r => {
+          metricsById[r[0]] = {
+            views: Number(r[1] || 0),
+            engagedViews: Number(r[2] || 0),
+            avgViewDuration: Number(r[3] || 0),
+            avgViewPercentage: Number(r[4] || 0),
+            likes: Number(r[5] || 0),
+            comments: Number(r[6] || 0),
+            shares: Number(r[7] || 0)
+          };
+        });
+
+        const merged = shorts.map(s => {
+          const m = metricsById[s.id] || { views: 0, engagedViews: 0, avgViewDuration: 0, avgViewPercentage: 0, likes: 0, comments: 0, shares: 0 };
+          return {
+            ...s,
+            ...m,
+            curve: Array.from({ length: 20 }, () => m.avgViewPercentage || 0),
+            curveLoaded: false
+          };
+        });
+
+        state.mode = 'live';
+        state.accessToken = token;
+        initClips(merged);
+        state.selectedIds = state.clips.slice(0, 2).map(c => c.id);
+        renderAll();
+        state.selectedIds.forEach(id => {
+          const c = state.clips.find(x => x.id === id);
+          if (c) fetchLiveCurveForClip(c);
+        });
+        document.getElementById('connectModal').classList.add('hidden');
+        document.getElementById('connectModal').classList.remove('flex');
+        showToast(`Synced ${merged.length} Shorts from your channel!`, 'success');
+      } catch (err) {
+        errBox.textContent = err.message || 'Failed to sync YouTube data.';
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('groupByTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.group-tab');
+      if (!btn) return;
+      state.groupBy = btn.dataset.group;
+      document.querySelectorAll('.group-tab').forEach(b => {
+        b.className = b === btn
+          ? 'group-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-600 text-white transition'
+          : 'group-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+      });
+      renderPatternCards();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderTable();
+    });
+    document.getElementById('filterHook').addEventListener('change', e => {
+      state.filterHook = e.target.value;
+      renderTable();
+    });
+    document.getElementById('sortBy').addEventListener('change', e => {
+      state.sortBy = e.target.value;
+      renderTable();
+    });
+
+    document.getElementById('btnClearCompare').addEventListener('click', () => {
+      state.selectedIds = state.clips.slice(0, 2).map(c => c.id);
+      renderComparisonChart();
+      renderTable();
+    });
+
+    const clipsSection = document.getElementById('clipsTableBody').closest('section');
+    clipsSection.addEventListener('change', e => {
+      const cb = e.target.closest('input[data-select-id]');
+      if (cb) {
+        const id = cb.dataset.selectId;
+        if (cb.checked) {
+          if (state.selectedIds.length >= 3) {
+            cb.checked = false;
+            showToast('You can compare up to 3 clips at once.', 'info');
+            return;
+          }
+          state.selectedIds.push(id);
+          if (state.mode === 'live') {
+            const clip = state.clips.find(c => c.id === id);
+            if (clip) fetchLiveCurveForClip(clip);
+          }
+        } else {
+          state.selectedIds = state.selectedIds.filter(x => x !== id);
+        }
+        renderComparisonChart();
+        renderTable();
+        return;
+      }
+
+      const sel = e.target.closest('select[data-tag-field]');
+      if (sel) {
+        const clip = state.clips.find(c => c.id === sel.dataset.clipId);
+        if (clip) {
+          clip[sel.dataset.tagField] = sel.value;
+          saveTagsMap(state.clips);
+          renderKPIs();
+          renderPatternCards();
+          renderComparisonChart();
+        }
+      }
+    });
+
+    clipsSection.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-toggle-loop]');
+      if (!btn) return;
+      const clip = state.clips.find(c => c.id === btn.dataset.toggleLoop);
+      if (clip) {
+        clip.hasCleanLoop = !clip.hasCleanLoop;
+        saveTagsMap(state.clips);
+        renderAll();
+      }
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state.clips, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'clippulse_retention_data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported tagged clip data as JSON.', 'success');
+    });
+
+    // Modals
+    const connectModal = document.getElementById('connectModal');
+    const setupModal = document.getElementById('setupModal');
+
+    document.getElementById('btnConnectModal').addEventListener('click', () => {
+      document.getElementById('clientIdInput').value = state.clientId || loadSavedClientId();
+      connectModal.classList.remove('hidden');
+      connectModal.classList.add('flex');
+    });
+    document.getElementById('closeConnectModal').addEventListener('click', () => {
+      connectModal.classList.add('hidden');
+      connectModal.classList.remove('flex');
+    });
+    document.getElementById('btnSetupGuide').addEventListener('click', () => {
+      setupModal.classList.remove('hidden');
+      setupModal.classList.add('flex');
+    });
+    document.getElementById('closeSetupModal').addEventListener('click', () => {
+      setupModal.classList.add('hidden');
+      setupModal.classList.remove('flex');
+    });
+
+    document.getElementById('btnResetSample').addEventListener('click', () => {
+      state.mode = 'sample';
+      state.accessToken = null;
+      initClips(SAMPLE_CLIPS);
+      state.selectedIds = ['smp_1', 'smp_2'];
+      renderAll();
+      connectModal.classList.add('hidden');
+      connectModal.classList.remove('flex');
+      showToast('Switched back to sample dataset.', 'info');
+    });
+
+    document.getElementById('btnStartOAuth').addEventListener('click', () => {
+      const clientId = document.getElementById('clientIdInput').value.trim();
+      const errBox = document.getElementById('authErrorBox');
+      if (!clientId) {
+        errBox.textContent = 'Please paste your Google OAuth 2.0 Web Client ID first.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      saveClientId(clientId);
+      state.clientId = clientId;
+      if (!window.google?.accounts?.oauth2) {
+        errBox.textContent = 'Google Identity Services script is still loading or blocked in this preview. Run this file from http://localhost to sign in.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      try {
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          prompt: 'select_account',
+          error_callback: (err) => {
+            errBox.textContent = err && err.type === 'popup_closed'
+              ? 'The sign-in window was closed before finishing.'
+              : err && err.type === 'popup_failed_to_open'
+              ? 'Your browser blocked the sign-in popup. Allow popups for this site and try again.'
+              : 'Sign-in failed. Please try again.';
+            errBox.classList.remove('hidden');
+          },
+          scope: 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly',
+          callback: (resp) => {
+            if (resp.error) {
+              errBox.textContent = `OAuth error: ${resp.error}`;
+              errBox.classList.remove('hidden');
+              return;
+            }
+            syncLiveYouTubeData(resp.access_token);
+          }
+        });
+        // 'select_account' forces Google's account chooser every time,
+        // so it never silently reuses whichever account is signed in.
+        tokenClient.requestAccessToken({ prompt: 'select_account' });
+      } catch (e) {
+        errBox.textContent = e.message || 'Could not start OAuth flow.';
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    // ---------- Settings, account switching ----------
+    const settingsModal = document.getElementById('settingsModal');
+    const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash';
+
+    function lsGet(k, d = '') { try { return localStorage.getItem(k) ?? d; } catch (e) { return d; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+    function openModal(m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeModal(m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    function openSettings() {
+      document.getElementById('geminiKeyInput').value = lsGet('clippulse_gemini_key');
+      document.getElementById('geminiModelInput').value = lsGet('clippulse_gemini_model', DEFAULT_GEMINI_MODEL);
+      document.getElementById('accountStatus').textContent = state.mode === 'live'
+        ? `Connected${state.channelTitle ? ' as ' + state.channelTitle : ''}.`
+        : 'Not connected (using sample data).';
+      openModal(settingsModal);
+    }
+
+    document.getElementById('btnSettings').addEventListener('click', openSettings);
+    document.getElementById('closeSettingsModal').addEventListener('click', () => closeModal(settingsModal));
+    document.getElementById('btnSetupGuide2').addEventListener('click', () => { closeModal(settingsModal); openModal(setupModal); });
+    document.getElementById('btnExportJson2').addEventListener('click', () => document.getElementById('btnExportJson').click());
+
+    document.getElementById('btnSaveSettings').addEventListener('click', () => {
+      const key = document.getElementById('geminiKeyInput').value.trim();
+      const model = document.getElementById('geminiModelInput').value.trim() || DEFAULT_GEMINI_MODEL;
+      if (key) lsSet('clippulse_gemini_key', key); else lsDel('clippulse_gemini_key');
+      lsSet('clippulse_gemini_model', model);
+      closeModal(settingsModal);
+      showToast('Settings saved.', 'success');
+    });
+    document.getElementById('btnClearGemini').addEventListener('click', () => {
+      lsDel('clippulse_gemini_key');
+      document.getElementById('geminiKeyInput').value = '';
+      showToast('Gemini key removed.', 'info');
+    });
+
+    document.getElementById('btnDisconnect').addEventListener('click', () => {
+      try {
+        if (state.accessToken && window.google?.accounts?.oauth2) {
+          window.google.accounts.oauth2.revoke(state.accessToken, () => {});
+        }
+      } catch (e) {}
+      state.accessToken = null;
+      state.channelTitle = '';
+      state.mode = 'sample';
+      initClips(SAMPLE_CLIPS);
+      state.selectedIds = ['smp_1', 'smp_2'];
+      renderAll();
+      closeModal(settingsModal);
+      document.getElementById('clientIdInput').value = state.clientId || loadSavedClientId();
+      openModal(connectModal);
+      showToast('Disconnected. Choose the account you want.', 'info');
+    });
+
+    [connectModal, setupModal, settingsModal].forEach(m => {
+      m.addEventListener('click', e => { if (e.target === m) closeModal(m); });
+    });
+
+    // ---------- Gemini analysis ----------
+    function buildAnalysisPayload() {
+      const pt = (c, pct) => {
+        const i = Math.min(c.curve.length - 1, Math.round(pct / 5) - 1);
+        return Math.round(c.curve[i]);
+      };
+      return state.clips.map(c => ({
+        title: c.title,
+        length_seconds: c.durationSec,
+        views: c.views,
+        avg_percent_viewed: Number(c.avgViewPercentage.toFixed(1)),
+        shares_per_1000_views: Number(c.sharesPer1k.toFixed(1)),
+        likes: c.likes,
+        comments: c.comments,
+        hook_style: c.hookStyle,
+        topic: c.topic,
+        clean_loop: c.hasCleanLoop,
+        retention_at_percent_of_video: (c.curveLoaded || state.mode === 'sample')
+          ? { '10%': pt(c, 10), '25%': pt(c, 25), '50%': pt(c, 50), '75%': pt(c, 75), '100%': pt(c, 100) }
+          : 'not loaded'
+      }));
+    }
+
+    function renderAiText(text) {
+      const lines = escapeHtml(text).split('\n');
+      let html = '', inList = false;
+      const inline = t => t.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      lines.forEach(raw => {
+        const l = raw.trim();
+        const bullet = l.match(/^[-*•]\s+(.*)/);
+        if (bullet) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += `<li>${inline(bullet[1])}</li>`;
+          return;
+        }
+        if (inList) { html += '</ul>'; inList = false; }
+        if (!l) return;
+        const h = l.match(/^#{1,4}\s+(.*)/);
+        html += h ? `<h4>${inline(h[1])}</h4>` : `<p>${inline(l)}</p>`;
+      });
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    async function runGeminiAnalysis() {
+      const key = lsGet('clippulse_gemini_key');
+      const model = lsGet('clippulse_gemini_model', DEFAULT_GEMINI_MODEL) || DEFAULT_GEMINI_MODEL;
+      if (!key) {
+        showToast('Add your Gemini API key in Settings first.', 'error');
+        openSettings();
+        return;
+      }
+      if (!state.clips.length) { showToast('No clips to analyze yet.', 'error'); return; }
+
+      const out = document.getElementById('aiOutput');
+      const btns = [document.getElementById('btnAnalyze'), document.getElementById('btnAnalyzeTop')];
+      const label = document.getElementById('analyzeLabel');
+      btns.forEach(b => b.disabled = true);
+      label.textContent = 'Analyzing…';
+      out.classList.remove('hidden');
+      out.innerHTML = '<p class="text-slate-400">Reading your clips and thinking it through…</p>';
+      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      const prompt = `Here is data for my YouTube Shorts (${state.mode === 'live' ? 'real channel data' : 'SAMPLE data, mention that briefly'}).
+Avg % viewed above 100 means people rewatch/loop the clip. "retention_at_percent_of_video" shows the share of viewers still watching at that point.
+
+${JSON.stringify(buildAnalysisPayload(), null, 2)}
+
+Explain in plain, friendly language with no jargon:
+1. The big picture: how my Shorts are doing overall.
+2. What is clearly working (hooks, topics, length, loops) with the numbers that prove it.
+3. What is dragging results down and where viewers leave.
+4. Three specific things to do in my next Shorts.
+Keep it under 350 words. Use short bullet points and **bold** for key takeaways.`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: 'You are a friendly YouTube Shorts coach. Explain data to a busy creator in plain language. Be honest and specific. Never invent numbers that are not in the data.' }] },
+            contents: [{ role: 'user', parts: [{ text: prompt }] }]
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || `Gemini error (${res.status})`);
+        const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+        if (!text) throw new Error('Gemini returned an empty answer. Try again.');
+        out.innerHTML = renderAiText(text);
+      } catch (err) {
+        out.innerHTML = `<p class="text-rose-300">${escapeHtml(err.message || 'Analysis failed.')}</p><p class="text-slate-400 text-xs">Check your API key and model name in Settings.</p>`;
+      } finally {
+        btns.forEach(b => b.disabled = false);
+        label.textContent = 'Analyze my clips';
+      }
+    }
+
+    document.getElementById('btnAnalyze').addEventListener('click', runGeminiAnalysis);
+    document.getElementById('btnAnalyzeTop').addEventListener('click', () => {
+      document.getElementById('btnAnalyze').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      runGeminiAnalysis();
+    });
+
+    // Init
+    initClips(SAMPLE_CLIPS);
+    renderAll();
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>
