@@ -171,7 +171,7 @@
             <i data-lucide="layers" class="w-4 h-4 text-sky-400"></i>
             Pattern Mining by Tag
           </h2>
-          <p class="text-xs text-slate-400 mt-0.5">View-weighted averages by tag so low-view clips don't skew results.</p>
+          <p class="text-xs text-slate-400 mt-0.5">View-weighted averages by tag (excludes clips whose YouTube Analytics are still syncing).</p>
         </div>
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap" id="groupByTabs">
           <button data-group="hookStyle" type="button" class="group-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-600 text-white transition">Hook Style</button>
@@ -208,11 +208,11 @@
             <option value="Reaction">Reaction</option>
           </select>
           <select id="sortBy" class="px-2.5 py-2 sm:py-1.5 rounded-lg text-xs bg-slate-950 border border-slate-700 text-slate-200 focus:outline-none focus:border-rose-500">
+            <option value="publishedAt">Sort: Newest</option>
             <option value="avgPct">Sort: Avg % Viewed</option>
             <option value="engagedPct">Sort: Engaged %</option>
             <option value="views">Sort: Views</option>
             <option value="sharesPer1k">Sort: Shares / 1k</option>
-            <option value="publishedAt">Sort: Newest</option>
           </select>
         </div>
       </div>
@@ -331,6 +331,7 @@
         durationSec: 22,
         publishedAt: '2026-11-24T18:30:00Z',
         views: 42800,
+        analyticsViews: 42800,
         engagedViews: 36900,
         avgViewDuration: 24.4,
         avgViewPercentage: 111.0,
@@ -353,6 +354,7 @@
         durationSec: 38,
         publishedAt: '2026-11-23T14:00:00Z',
         views: 9400,
+        analyticsViews: 9400,
         engagedViews: 6100,
         avgViewDuration: 27.3,
         avgViewPercentage: 71.8,
@@ -373,6 +375,7 @@
         durationSec: 27,
         publishedAt: '2026-11-22T20:15:00Z',
         views: 31500,
+        analyticsViews: 31500,
         engagedViews: 26400,
         avgViewDuration: 28.1,
         avgViewPercentage: 104.2,
@@ -393,6 +396,7 @@
         durationSec: 17,
         publishedAt: '2026-11-21T16:45:00Z',
         views: 68200,
+        analyticsViews: 68200,
         engagedViews: 59100,
         avgViewDuration: 20.1,
         avgViewPercentage: 118.4,
@@ -410,6 +414,7 @@
         durationSec: 49,
         publishedAt: '2026-11-20T12:10:00Z',
         views: 11200,
+        analyticsViews: 11200,
         engagedViews: 7400,
         avgViewDuration: 31.8,
         avgViewPercentage: 64.9,
@@ -427,6 +432,7 @@
         durationSec: 31,
         publishedAt: '2026-11-19T19:00:00Z',
         views: 25400,
+        analyticsViews: 25400,
         engagedViews: 20300,
         avgViewDuration: 29.8,
         avgViewPercentage: 96.1,
@@ -451,7 +457,7 @@
       groupBy: 'hookStyle',
       search: '',
       filterHook: 'ALL',
-      sortBy: 'avgPct',
+      sortBy: 'publishedAt',
       daysWindow: 90,
       accessToken: null,
       channelTitle: '',
@@ -517,14 +523,16 @@
         const loopVal = t && t.hasCleanLoop !== undefined
           ? t.hasCleanLoop
           : (c.hasCleanLoop !== undefined ? c.hasCleanLoop : null);
+        const aViews = c.analyticsViews !== undefined ? c.analyticsViews : c.views;
         return {
           ...c,
+          analyticsViews: aViews,
           hookStyle: t ? t.hookStyle : (c.hookStyle || 'Untagged'),
           topic: t ? t.topic : (c.topic || 'Untagged'),
           hasCleanLoop: loopVal,
           durationBucket: getDurationBucket(c.durationSec),
-          engagedPct: c.views > 0 ? (c.engagedViews / c.views) * 100 : 0,
-          sharesPer1k: c.views > 0 ? (c.shares / c.views) * 1000 : 0,
+          engagedPct: aViews > 0 ? (c.engagedViews / aViews) * 100 : 0,
+          sharesPer1k: aViews > 0 ? (c.shares / aViews) * 1000 : 0,
           likesPer1k: c.views > 0 ? (c.likes / c.views) * 1000 : 0
         };
       });
@@ -538,28 +546,32 @@
     }
 
     function weightedAvg(items, field) {
-      const totalViews = items.reduce((s, x) => s + (x.views || 0), 0);
+      const ready = items.filter(x => !x.analyticsPending);
+      if (!ready.length) return 0;
+      const totalViews = ready.reduce((s, x) => s + (x.analyticsViews || x.views || 0), 0);
       if (totalViews > 0) {
-        return items.reduce((s, x) => s + (x[field] || 0) * (x.views || 0), 0) / totalViews;
+        return ready.reduce((s, x) => s + (x[field] || 0) * (x.analyticsViews || x.views || 0), 0) / totalViews;
       }
-      return items.length ? items.reduce((s, x) => s + (x[field] || 0), 0) / items.length : 0;
+      return ready.reduce((s, x) => s + (x[field] || 0), 0) / ready.length;
     }
 
     function renderKPIs() {
       const clips = state.clips;
+      const readyClips = clips.filter(c => !c.analyticsPending);
       document.getElementById('kpiCount').textContent = clips.length;
+      const pendingCount = clips.length - readyClips.length;
       document.getElementById('kpiRange').textContent = state.mode === 'live'
-        ? `Last ${state.daysWindow} days (latest uploads)`
+        ? `Last ${state.daysWindow}d${pendingCount ? ` · ${pendingCount} syncing` : ''}`
         : 'Sample dataset';
       document.getElementById('overviewLabel').textContent = state.mode === 'live'
         ? `${state.channelTitle || 'Live channel'} · Last ${state.daysWindow} days`
         : 'Sample dataset';
 
-      const medianRet = computeMedian(clips.map(c => c.avgViewPercentage));
-      document.getElementById('kpiAvgRet').textContent = medianRet.toFixed(1) + '%';
+      const medianRet = computeMedian(readyClips.map(c => c.avgViewPercentage));
+      document.getElementById('kpiAvgRet').textContent = readyClips.length ? medianRet.toFixed(1) + '%' : '—';
 
-      const loopClips = clips.filter(c => c.hasCleanLoop === true);
-      const stdClips = clips.filter(c => c.hasCleanLoop === false);
+      const loopClips = readyClips.filter(c => c.hasCleanLoop === true);
+      const stdClips = readyClips.filter(c => c.hasCleanLoop === false);
       if (loopClips.length && stdClips.length) {
         const lift = weightedAvg(loopClips, 'avgViewPercentage') - weightedAvg(stdClips, 'avgViewPercentage');
         document.getElementById('kpiLoopLift').textContent = (lift >= 0 ? '+' : '') + lift.toFixed(1) + '%';
@@ -570,7 +582,7 @@
       }
 
       const byHook = {};
-      clips.forEach(c => {
+      readyClips.forEach(c => {
         if (!c.hookStyle || c.hookStyle === 'Untagged') return;
         if (!byHook[c.hookStyle]) byHook[c.hookStyle] = [];
         byHook[c.hookStyle].push(c);
@@ -630,8 +642,8 @@
             </div>
             <div class="grid grid-cols-3 gap-2 pt-1 border-t border-slate-800/80 text-[11px]">
               <div><span class="text-slate-400 block">Views</span><span class="font-semibold tabular-nums">${clip.views.toLocaleString()}</span></div>
-              <div><span class="text-slate-400 block">Engaged %</span><span class="font-semibold tabular-nums text-amber-300">${clip.engagedPct.toFixed(1)}%</span></div>
-              <div><span class="text-slate-400 block">Avg %</span><span class="font-semibold tabular-nums text-emerald-400">${clip.avgViewPercentage.toFixed(1)}%</span></div>
+              <div><span class="text-slate-400 block">Engaged %</span><span class="font-semibold tabular-nums text-amber-300">${clip.analyticsPending ? 'Syncing' : clip.engagedPct.toFixed(1) + '%'}</span></div>
+              <div><span class="text-slate-400 block">Avg %</span><span class="font-semibold tabular-nums text-emerald-400">${clip.analyticsPending ? 'Syncing' : clip.avgViewPercentage.toFixed(1) + '%'}</span></div>
             </div>
           `;
           strip.appendChild(card);
@@ -656,7 +668,7 @@
 
       const emptyNotice = document.getElementById('chartEmptyNotice');
       if (selected.length && !datasets.length) {
-        emptyNotice.textContent = 'Retention curve data is unavailable for the selected clip(s) (YouTube Analytics requires enough views for curve breakdowns).';
+        emptyNotice.textContent = 'Retention curve data is unavailable for the selected clip(s) (YouTube Analytics takes 1–3 days for new uploads and requires enough views).';
         emptyNotice.classList.remove('hidden');
       } else {
         emptyNotice.classList.add('hidden');
@@ -710,17 +722,18 @@
       });
 
       const rows = Object.entries(groups).map(([label, items]) => {
-        const avgRet = weightedAvg(items, 'avgViewPercentage');
-        const avgShares = weightedAvg(items, 'sharesPer1k');
+        const ready = items.filter(x => !x.analyticsPending);
+        const avgRet = weightedAvg(ready, 'avgViewPercentage');
+        const avgShares = weightedAvg(ready, 'sharesPer1k');
         const avgViews = Math.round(items.reduce((s, x) => s + x.views, 0) / items.length);
-        return { label, count: items.length, avgRet, avgShares, avgViews };
+        return { label, count: items.length, readyCount: ready.length, avgRet, avgShares, avgViews };
       }).sort((a, b) => {
         if (a.label === 'Untagged' && b.label !== 'Untagged') return 1;
         if (b.label === 'Untagged' && a.label !== 'Untagged') return -1;
         return b.avgRet - a.avgRet;
       });
 
-      const topTaggedIdx = rows.findIndex(r => r.label !== 'Untagged');
+      const topTaggedIdx = rows.findIndex(r => r.label !== 'Untagged' && r.readyCount > 0);
 
       rows.forEach((r, idx) => {
         const isTop = idx === topTaggedIdx;
@@ -734,11 +747,11 @@
           <div class="mt-3 grid grid-cols-3 gap-2 text-[11px]">
             <div>
               <span class="text-slate-400 block">Wtd Avg %</span>
-              <span class="text-sm font-semibold tabular-nums ${isTop ? 'text-emerald-400' : 'text-slate-200'}">${r.avgRet.toFixed(1)}%</span>
+              <span class="text-sm font-semibold tabular-nums ${isTop ? 'text-emerald-400' : 'text-slate-200'}">${r.readyCount ? r.avgRet.toFixed(1) + '%' : '—'}</span>
             </div>
             <div>
               <span class="text-slate-400 block">Shares/1k</span>
-              <span class="text-sm font-semibold tabular-nums text-sky-400">${r.avgShares.toFixed(1)}</span>
+              <span class="text-sm font-semibold tabular-nums text-sky-400">${r.readyCount ? r.avgShares.toFixed(1) : '—'}</span>
             </div>
             <div>
               <span class="text-slate-400 block">Avg Views</span>
@@ -768,10 +781,10 @@
 
       filtered.sort((a, b) => {
         if (state.sortBy === 'views') return b.views - a.views;
-        if (state.sortBy === 'engagedPct') return b.engagedPct - a.engagedPct;
-        if (state.sortBy === 'sharesPer1k') return b.sharesPer1k - a.sharesPer1k;
+        if (state.sortBy === 'engagedPct') return (b.analyticsPending ? -1 : b.engagedPct) - (a.analyticsPending ? -1 : a.engagedPct);
+        if (state.sortBy === 'sharesPer1k') return (b.analyticsPending ? -1 : b.sharesPer1k) - (a.analyticsPending ? -1 : a.sharesPer1k);
         if (state.sortBy === 'publishedAt') return new Date(b.publishedAt) - new Date(a.publishedAt);
-        return b.avgViewPercentage - a.avgViewPercentage;
+        return (b.analyticsPending ? -1 : b.avgViewPercentage) - (a.analyticsPending ? -1 : a.avgViewPercentage);
       });
 
       renderCards(filtered);
@@ -792,13 +805,13 @@
           </td>
           <td class="py-2.5 px-3 max-w-[240px]">
             <div class="font-medium text-slate-100 truncate" title="${escapeHtml(clip.title)}">${escapeHtml(clip.title)}</div>
-            <div class="text-[11px] text-slate-500">${new Date(clip.publishedAt).toLocaleDateString()}</div>
+            <div class="text-[11px] text-slate-500">${new Date(clip.publishedAt).toLocaleDateString()}${clip.analyticsPending ? ' · Analytics syncing' : ''}</div>
           </td>
           <td class="py-2.5 px-3 text-right tabular-nums text-slate-300">${clip.durationSec}s</td>
           <td class="py-2.5 px-3 text-right tabular-nums text-slate-200">${clip.views.toLocaleString()}</td>
-          <td class="py-2.5 px-3 text-right tabular-nums text-amber-300">${clip.engagedPct.toFixed(1)}%</td>
-          <td class="py-2.5 px-3 text-right tabular-nums font-semibold ${clip.avgViewPercentage >= 100 ? 'text-emerald-400' : 'text-slate-200'}">${clip.avgViewPercentage.toFixed(1)}%</td>
-          <td class="py-2.5 px-3 text-right tabular-nums text-sky-400">${clip.sharesPer1k.toFixed(1)}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-amber-300">${clip.analyticsPending ? 'Syncing' : clip.engagedPct.toFixed(1) + '%'}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums font-semibold ${clip.analyticsPending ? 'text-slate-500' : clip.avgViewPercentage >= 100 ? 'text-emerald-400' : 'text-slate-200'}">${clip.analyticsPending ? 'Syncing' : clip.avgViewPercentage.toFixed(1) + '%'}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums text-sky-400">${clip.analyticsPending ? '—' : clip.sharesPer1k.toFixed(1)}</td>
           <td class="py-2.5 px-3">
             <select data-tag-field="hookStyle" data-clip-id="${clip.id}" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[11px] text-slate-200">
               ${HOOK_OPTIONS.map(o => `<option value="${o}" ${clip.hookStyle === o ? 'selected' : ''}>${o}</option>`).join('')}
@@ -837,13 +850,13 @@
             <input type="checkbox" aria-label="Compare" data-select-id="${clip.id}" ${sel ? 'checked' : ''} class="mt-0.5 w-5 h-5 shrink-0 rounded border-slate-600 bg-slate-900 text-rose-500 cursor-pointer" />
             <div class="min-w-0 flex-1">
               <div class="text-sm font-medium text-slate-100 leading-snug">${escapeHtml(clip.title)}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${new Date(clip.publishedAt).toLocaleDateString()} · ${clip.durationSec}s · ${clip.sharesPer1k.toFixed(1)} shares/1k</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${new Date(clip.publishedAt).toLocaleDateString()} · ${clip.durationSec}s · ${clip.analyticsPending ? 'Analytics syncing' : clip.sharesPer1k.toFixed(1) + ' shares/1k'}</div>
             </div>
           </div>
           <div class="grid grid-cols-3 gap-2 text-[11px]">
             <div><span class="text-slate-400 block">Views</span><span class="text-sm font-semibold tabular-nums">${clip.views.toLocaleString()}</span></div>
-            <div><span class="text-slate-400 block">Engaged %</span><span class="text-sm font-semibold tabular-nums text-amber-300">${clip.engagedPct.toFixed(1)}%</span></div>
-            <div><span class="text-slate-400 block">Avg %</span><span class="text-sm font-semibold tabular-nums ${clip.avgViewPercentage >= 100 ? 'text-emerald-400' : 'text-slate-200'}">${clip.avgViewPercentage.toFixed(1)}%</span></div>
+            <div><span class="text-slate-400 block">Engaged %</span><span class="text-sm font-semibold tabular-nums text-amber-300">${clip.analyticsPending ? 'Syncing' : clip.engagedPct.toFixed(1) + '%'}</span></div>
+            <div><span class="text-slate-400 block">Avg %</span><span class="text-sm font-semibold tabular-nums ${clip.analyticsPending ? 'text-slate-500' : clip.avgViewPercentage >= 100 ? 'text-emerald-400' : 'text-slate-200'}">${clip.analyticsPending ? 'Syncing' : clip.avgViewPercentage.toFixed(1) + '%'}</span></div>
           </div>
           <div class="grid grid-cols-3 gap-2 items-end">
             <label class="text-[10px] text-slate-400 block">Hook
@@ -938,7 +951,7 @@
         const videoIds = (plData.items || []).map(i => i.snippet.resourceId.videoId);
         if (!videoIds.length) throw new Error('No uploaded videos found on this channel.');
 
-        const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${videoIds.join(',')}`, {
+        const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=${videoIds.join(',')}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         const vData = await vRes.json();
@@ -947,7 +960,10 @@
             id: v.id,
             title: v.snippet.title,
             publishedAt: v.snippet.publishedAt,
-            durationSec: parseIsoDuration(v.contentDetails.duration)
+            durationSec: parseIsoDuration(v.contentDetails.duration),
+            liveViews: Number(v.statistics?.viewCount || 0),
+            liveLikes: Number(v.statistics?.likeCount || 0),
+            liveComments: Number(v.statistics?.commentCount || 0)
           }))
           .filter(v => v.durationSec > 0 && v.durationSec <= 180);
 
@@ -961,24 +977,41 @@
         const aData = await aRes.json();
         if (!aRes.ok) throw new Error(aData.error?.message || 'YouTube Analytics API error.');
 
+        const colIdx = {};
+        (aData.columnHeaders || []).forEach((h, i) => { colIdx[h.name] = i; });
+        const getCol = (r, name, fallbackIdx) => Number(r[colIdx[name] ?? fallbackIdx] || 0);
+
         const metricsById = {};
         (aData.rows || []).forEach(r => {
-          metricsById[r[0]] = {
-            views: Number(r[1] || 0),
-            engagedViews: Number(r[2] || 0),
-            avgViewDuration: Number(r[3] || 0),
-            avgViewPercentage: Number(r[4] || 0),
-            likes: Number(r[5] || 0),
-            comments: Number(r[6] || 0),
-            shares: Number(r[7] || 0)
+          const vid = r[colIdx.video ?? 0];
+          metricsById[vid] = {
+            analyticsViews: getCol(r, 'views', 1),
+            engagedViews: getCol(r, 'engagedViews', 2),
+            avgViewDuration: getCol(r, 'averageViewDuration', 3),
+            avgViewPercentage: getCol(r, 'averageViewPercentage', 4),
+            likes: getCol(r, 'likes', 5),
+            comments: getCol(r, 'comments', 6),
+            shares: getCol(r, 'shares', 7)
           };
         });
 
         const merged = shorts.map(s => {
-          const m = metricsById[s.id] || { views: 0, engagedViews: 0, avgViewDuration: 0, avgViewPercentage: 0, likes: 0, comments: 0, shares: 0 };
+          const m = metricsById[s.id];
+          const analyticsPending = !m || (m.analyticsViews === 0 && m.avgViewPercentage === 0);
           return {
-            ...s,
-            ...m,
+            id: s.id,
+            title: s.title,
+            publishedAt: s.publishedAt,
+            durationSec: s.durationSec,
+            views: Math.max(m ? m.analyticsViews : 0, s.liveViews),
+            analyticsViews: m ? m.analyticsViews : 0,
+            engagedViews: m ? m.engagedViews : 0,
+            avgViewDuration: m ? m.avgViewDuration : 0,
+            avgViewPercentage: m ? m.avgViewPercentage : 0,
+            likes: Math.max(m ? m.likes : 0, s.liveLikes),
+            comments: Math.max(m ? m.comments : 0, s.liveComments),
+            shares: m ? m.shares : 0,
+            analyticsPending,
             curve: null,
             curveLoaded: false
           };
@@ -1246,9 +1279,9 @@
         title: c.title,
         length_seconds: c.durationSec,
         views: c.views,
-        engaged_view_percent: Number(c.engagedPct.toFixed(1)),
-        avg_percent_viewed: Number(c.avgViewPercentage.toFixed(1)),
-        shares_per_1000_views: Number(c.sharesPer1k.toFixed(1)),
+        engaged_view_percent: c.analyticsPending ? 'syncing' : Number(c.engagedPct.toFixed(1)),
+        avg_percent_viewed: c.analyticsPending ? 'syncing' : Number(c.avgViewPercentage.toFixed(1)),
+        shares_per_1000_views: c.analyticsPending ? 'syncing' : Number(c.sharesPer1k.toFixed(1)),
         likes_per_1000_views: Number(c.likesPer1k.toFixed(1)),
         comments: c.comments,
         hook_style: c.hookStyle,
@@ -1301,7 +1334,7 @@
       out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
       const prompt = `Here is data for my YouTube Shorts (${state.mode === 'live' ? `real channel data, last ${state.daysWindow} days` : 'SAMPLE data, mention that briefly'}).
-"engaged_view_percent" is the share of views that stayed past the initial swipe. Avg % viewed above 100 means people rewatch/loop the clip. "retention_at_percent_of_video" shows the share of viewers still watching at that point.
+"engaged_view_percent" is the share of views that stayed past the initial swipe. Avg % viewed above 100 means people rewatch/loop the clip. "retention_at_percent_of_video" shows the share of viewers still watching at that point. Clips marked "syncing" are brand new and waiting on YouTube Analytics.
 
 ${JSON.stringify(buildAnalysisPayload(), null, 2)}
 
