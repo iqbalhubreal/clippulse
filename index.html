@@ -45,18 +45,14 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-base font-semibold tracking-tight truncate">ClipPulse</h1>
-            <span id="modeBadge" class="text-[10px] sm:text-[11px] font-medium px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Sample Data</span>
+            <h1 class="text-sm sm:text-base font-semibold tracking-tight whitespace-nowrap">ClipPulse</h1>
+            <span id="modeBadge" class="text-[10px] sm:text-[11px] font-medium px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap shrink-0">Sample</span>
           </div>
           <p class="text-xs text-slate-400 hidden sm:block truncate">Side-by-Side Shorts Retention &amp; Hook Pattern Miner</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <select id="rangeSelect" aria-label="Analytics date range" class="tap px-2 sm:px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 focus:outline-none focus:border-rose-500">
-          <option value="90">Last 90d</option>
-          <option value="28">Last 28d</option>
-        </select>
         <button id="btnExportJson" type="button" aria-label="Export JSON" class="tap hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span class="hidden lg:inline">Export JSON</span>
@@ -76,6 +72,15 @@
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
     <!-- Toast Container -->
     <div id="toastArea" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-[60] space-y-2 sm:max-w-sm" style="bottom: calc(1rem + env(safe-area-inset-bottom))"></div>
+
+    <!-- Overview Bar + Date Range Toggle -->
+    <div class="flex items-center justify-between gap-2">
+      <span id="overviewLabel" class="text-xs font-medium text-slate-400">Sample dataset</span>
+      <div id="rangeToggle" class="inline-flex items-center rounded-lg bg-slate-900 border border-slate-800 p-0.5" role="group" aria-label="Analytics date range">
+        <button type="button" data-days="28" class="range-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-slate-200 transition">28d</button>
+        <button type="button" data-days="90" class="range-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-white transition">90d</button>
+      </div>
+    </div>
 
     <!-- KPI Strip -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -546,6 +551,9 @@
       document.getElementById('kpiRange').textContent = state.mode === 'live'
         ? `Last ${state.daysWindow} days (latest uploads)`
         : 'Sample dataset';
+      document.getElementById('overviewLabel').textContent = state.mode === 'live'
+        ? `${state.channelTitle || 'Live channel'} · Last ${state.daysWindow} days`
+        : 'Sample dataset';
 
       const medianRet = computeMedian(clips.map(c => c.avgViewPercentage));
       document.getElementById('kpiAvgRet').textContent = medianRet.toFixed(1) + '%';
@@ -582,15 +590,15 @@
         : 'Tag hooks below to rank them';
 
       const connLabel = document.getElementById('connectBtnLabel');
-      if (connLabel) connLabel.textContent = (state.mode === 'live' && state.channelTitle) ? state.channelTitle.slice(0, 14) : 'Connect';
+      if (connLabel) connLabel.textContent = (state.mode === 'live' && state.channelTitle) ? state.channelTitle.slice(0, 12) : 'Connect';
 
       const badge = document.getElementById('modeBadge');
       if (state.mode === 'live') {
         badge.textContent = `Live · ${state.daysWindow}d`;
-        badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0';
+        badge.className = 'text-[10px] sm:text-[11px] font-medium px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0';
       } else {
-        badge.textContent = 'Sample Data';
-        badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0';
+        badge.textContent = 'Sample';
+        badge.className = 'text-[10px] sm:text-[11px] font-medium px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 whitespace-nowrap shrink-0';
       }
     }
 
@@ -994,8 +1002,17 @@
     }
 
     // Event Listeners
-    document.getElementById('rangeSelect').addEventListener('change', e => {
-      state.daysWindow = Number(e.target.value) || 90;
+    document.getElementById('rangeToggle').addEventListener('click', e => {
+      const btn = e.target.closest('.range-btn');
+      if (!btn) return;
+      const days = Number(btn.dataset.days) || 90;
+      if (days === state.daysWindow) return;
+      state.daysWindow = days;
+      document.querySelectorAll('.range-btn').forEach(b => {
+        b.className = b === btn
+          ? 'range-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-white transition'
+          : 'range-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-slate-200 transition';
+      });
       if (state.mode === 'live' && state.accessToken) {
         syncLiveYouTubeData(state.accessToken);
       } else {
